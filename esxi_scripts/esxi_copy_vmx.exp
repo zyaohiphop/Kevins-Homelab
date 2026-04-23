@@ -1,0 +1,44 @@
+#!/usr/bin/expect -f
+set timeout 15
+set host "192.168.10.120"
+spawn ssh -o StrictHostKeyChecking=no root@$host
+expect {
+    "*assword:*" {
+        send "YOUR_SYSTEM_PASSWORD\r"
+        exp_continue
+    }
+    "*\]*" {
+        send "vim-cmd vmsvc/unregister 8\r"
+        expect "*\]*"
+        send "cp '/vmfs/volumes/datastore1/Home Assistant/Home Assistant.vmx' /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "sed -i 's/Home Assistant/NVR/g' /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "sed -i 's/haos_ova-12.1.vmdk/NVR.vmdk/g' /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "sed -i 's/guestOS = \".*\"/guestOS = \"ubuntu-64\"/g' /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "sed -i '/ethernet0.generatedAddress/d' /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "sed -i '/ethernet0.addressType/d' /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "echo 'ethernet0.addressType = \"generated\"' >> /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "echo 'ide1:0.present = \"TRUE\"' >> /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "echo 'ide1:0.deviceType = \"cdrom-image\"' >> /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "echo 'ide1:0.fileName = \"/vmfs/volumes/datastore1/ubuntu-24.04.4-live-server-amd64.iso\"' >> /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "echo 'scsi0:1.present = \"TRUE\"' >> /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "echo 'scsi0:1.fileName = \"NVR_2TB.vmdk\"' >> /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "vmid=\$(vim-cmd solo/registervm /vmfs/volumes/datastore1/NVR/NVR.vmx)\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/power.on \$vmid\r"
+        expect "*\]*"
+        send "exit\r"
+        expect eof
+    }
+}

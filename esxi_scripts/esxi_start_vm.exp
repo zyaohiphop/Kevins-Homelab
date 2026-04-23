@@ -1,0 +1,24 @@
+#!/usr/bin/expect -f
+set timeout 15
+set host "192.168.10.120"
+spawn ssh -o StrictHostKeyChecking=no root@$host
+expect {
+    "*assword:*" {
+        send "YOUR_SYSTEM_PASSWORD\r"
+        exp_continue
+    }
+    "*\]*" {
+        send "vim-cmd vmsvc/unregister 6\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/unregister 7\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/unregister 8\r"
+        expect "*\]*"
+        send "vmid=\$(vim-cmd solo/registervm /vmfs/volumes/datastore1/NVR/NVR.vmx)\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/power.on \$vmid\r"
+        expect "*\]*"
+        send "exit\r"
+        expect eof
+    }
+}

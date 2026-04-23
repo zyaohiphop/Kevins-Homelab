@@ -1,0 +1,20 @@
+#!/usr/bin/expect -f
+set timeout 15
+set host "192.168.10.254"
+spawn ssh -o StrictHostKeyChecking=no kevin@$host
+expect {
+    "*assword:*" {
+        send "YOUR_H3C_PASSWORD\r"
+        exp_continue
+    }
+    "*>" {
+        send "screen-length disable\r"
+        expect "*>"
+        send "display dhcp server ip-in-use\r"
+        expect "*>"
+        send "display arp\r"
+        expect "*>"
+        send "quit\r"
+        expect eof
+    }
+}

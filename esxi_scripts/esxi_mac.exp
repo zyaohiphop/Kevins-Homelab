@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+set timeout 15
+set host "192.168.10.120"
+spawn ssh -o StrictHostKeyChecking=no root@$host
+expect {
+    "*assword:*" {
+        send "YOUR_SYSTEM_PASSWORD\r"
+        exp_continue
+    }
+    "*\]*" {
+        send "esxcli network vm port list -w 2365642\r"
+        expect "*\]*"
+        send "exit\r"
+        expect eof
+    }
+}

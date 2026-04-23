@@ -1,0 +1,20 @@
+#!/usr/bin/expect -f
+set timeout 60
+set host "192.168.10.120"
+spawn ssh -o StrictHostKeyChecking=no root@$host
+expect {
+    "*assword:*" {
+        send "YOUR_SYSTEM_PASSWORD\r"
+        exp_continue
+    }
+    "*\]*" {
+        send "echo 'Ci5lbmNvZGluZyA9ICJVVEYtOCIKY29uZmlnLnZlcnNpb24gPSAiOCIKdmlydHVhbEhXLnZlcnNpb24gPSAiMTQiCnZtY2kwLnByZXNlbnQgPSAiVFJVRSIKZGlzcGxheU5hbWUgPSAiTlZSIgpndWVzdE9TID0gInVidW50dS02NCIKbnZyYW0gPSAiTlZSLm52cmFtIgptZW1TaXplID0gIjIwNDgiCm51bXZjcHVzID0gIjIiCmNwdWlkLmNvcmVzUGVyU29ja2V0ID0gIjIiCnNjc2kwLnByZXNlbnQgPSAiVFJVRSIKc2NzaTAudmlydHVhbERldiA9ICJwdnNjc2kiCnNjc2kwOjAucHJlc2VudCA9ICJUUlVFIgpzY3NpMDowLmZpbGVOYW1lID0gIk5WUi52bWRrIgpzY3NpMDoxLnByZXNlbnQgPSAiVFJVRSIKc2NzaTA6MS5maWxlTmFtZSA9ICJOVlJfMlRCLnZtZGsiCmlkZTE6MC5wcmVzZW50ID0gIlRSVUUiCmlkZTE6MC5kZXZpY2VUeXBlID0gImNkcm9tLWltYWdlIgppZGUxOjAuZmlsZU5hbWUgPSAiL3ZtZnMvdm9sdW1lcy9kYXRhc3RvcmUxL3VidW50dS0yNC4wNC40LWxpdmUtc2VydmVyLWFtZDY0LmlzbyIKZXRoZXJuZXQwLnByZXNlbnQgPSAiVFJVRSIKZXRoZXJuZXQwLm5ldHdvcmtOYW1lID0gIlZNIE5ldHdvcmsiCmV0aGVybmV0MC52aXJ0dWFsRGV2ID0gInZteG5ldDMiCmV0aGVybmV0MC5hZGRyZXNzVHlwZSA9ICJnZW5lcmF0ZWQiCnRvb2xTY3JpcHRzLmFmdGVyUG93ZXJPbiA9ICJUUlVFIgp0b29sU2NyaXB0cy5hZnRlclJlc3VtZSA9ICJUUlVFIgp0b29sU2NyaXB0cy5iZWZvcmVTdXNwZW5kID0gIlRSVUUiCnRvb2xTY3JpcHRzLmJlZm9yZVBvd2VyT2ZmID0gIlRSVUUiCg==' | base64 -d > /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/reload \$(vim-cmd vmsvc/getallvms | grep NVR | awk '{print \$1}')\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/power.on \$(vim-cmd vmsvc/getallvms | grep NVR | awk '{print \$1}')\r"
+        expect "*\]*"
+        send "exit\r"
+        expect eof
+    }
+}

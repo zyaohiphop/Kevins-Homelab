@@ -1,0 +1,26 @@
+#!/usr/bin/expect -f
+set timeout 15
+set host "192.168.10.254"
+spawn ssh -o StrictHostKeyChecking=no kevin@$host
+expect {
+    "*assword:*" {
+        send "YOUR_H3C_PASSWORD\r"
+        exp_continue
+    }
+    "*>" {
+        send "system-view\r"
+        expect "*]"
+        send "dhcp server ip-pool vlan10\r"
+        expect "*]"
+        send "static-bind ip-address 192.168.10.8 client-identifier 01a8-5e45-15c3-13\r"
+        expect "*]"
+        send "quit\r"
+        expect "*]"
+        send "quit\r"
+        expect "*>"
+        send "save force\r"
+        expect "*>"
+        send "quit\r"
+        expect eof
+    }
+}

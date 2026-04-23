@@ -1,0 +1,50 @@
+#!/usr/bin/expect -f
+set timeout 60
+set host "192.168.10.120"
+spawn ssh -o StrictHostKeyChecking=no root@$host
+expect {
+    "*assword:*" {
+        send "YOUR_SYSTEM_PASSWORD\r"
+        exp_continue
+    }
+    "*\]*" {
+        send "mkdir -p /vmfs/volumes/datastore1/NVR\r"
+        expect "*\]*"
+        send "vmkfstools -c 30G -d thin /vmfs/volumes/datastore1/NVR/NVR.vmdk\r"
+        expect "*\]*"
+        send "vmkfstools -z /vmfs/devices/disks/t10.ATA_____ST2000LM0152D2E8174__________________________________WDZD8T5E /vmfs/volumes/datastore1/NVR/NVR_2TB.vmdk\r"
+        expect "*\]*"
+        send "cat << 'EOF' > /vmfs/volumes/datastore1/NVR/NVR.vmx\r"
+        send ".encoding = \"UTF-8\"\r"
+        send "config.version = \"8\"\r"
+        send "virtualHW.version = \"14\"\r"
+        send "vmci0.present = \"TRUE\"\r"
+        send "displayName = \"NVR\"\r"
+        send "guestOS = \"ubuntu-64\"\r"
+        send "nvram = \"NVR.nvram\"\r"
+        send "memSize = \"2048\"\r"
+        send "numvcpus = \"2\"\r"
+        send "cpuid.coresPerSocket = \"2\"\r"
+        send "scsi0.present = \"TRUE\"\r"
+        send "scsi0.virtualDev = \"pvscsi\"\r"
+        send "scsi0:0.present = \"TRUE\"\r"
+        send "scsi0:0.fileName = \"NVR.vmdk\"\r"
+        send "scsi0:1.present = \"TRUE\"\r"
+        send "scsi0:1.fileName = \"NVR_2TB.vmdk\"\r"
+        send "ide1:0.present = \"TRUE\"\r"
+        send "ide1:0.deviceType = \"cdrom-image\"\r"
+        send "ide1:0.fileName = \"/vmfs/volumes/datastore1/ubuntu-24.04.4-live-server-amd64.iso\"\r"
+        send "ethernet0.present = \"TRUE\"\r"
+        send "ethernet0.networkName = \"VM Network\"\r"
+        send "ethernet0.virtualDev = \"vmxnet3\"\r"
+        send "ethernet0.addressType = \"generated\"\r"
+        send "EOF\r"
+        expect "*\]*"
+        send "vmid=\$(vim-cmd solo/registervm /vmfs/volumes/datastore1/NVR/NVR.vmx)\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/power.on \$vmid\r"
+        expect "*\]*"
+        send "exit\r"
+        expect eof
+    }
+}

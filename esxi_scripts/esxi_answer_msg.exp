@@ -1,0 +1,22 @@
+#!/usr/bin/expect -f
+set timeout 15
+set host "192.168.10.120"
+spawn ssh -o StrictHostKeyChecking=no root@$host
+expect {
+    "*assword:*" {
+        send "YOUR_SYSTEM_PASSWORD\r"
+        exp_continue
+    }
+    "*\]*" {
+        send "vmid=\$(vim-cmd vmsvc/getallvms | grep NVR | awk '{print \$1}')\r"
+        expect "*\]*"
+        send "msgid=\$(vim-cmd vmsvc/message \$vmid | grep 'Virtual machine message' | awk '{print \$4}' | tr -d ':')\r"
+        expect "*\]*"
+        send "vim-cmd vmsvc/message \$vmid \$msgid 2\r"
+        expect "*\]*"
+        send "esxcli network vm list\r"
+        expect "*\]*"
+        send "exit\r"
+        expect eof
+    }
+}

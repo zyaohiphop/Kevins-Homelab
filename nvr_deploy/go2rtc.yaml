@@ -1,0 +1,2 @@
+streams:
+  ezviz_camera: rtsp://admin:RFPBVB@192.168.10.19:554/h264/ch1/main/av_stream

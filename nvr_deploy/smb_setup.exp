@@ -1,0 +1,33 @@
+#!/usr/bin/expect -f
+set timeout 120
+set host "192.168.10.21"
+set user "kevin"
+set password "YOUR_SYSTEM_PASSWORD"
+
+spawn ssh -o StrictHostKeyChecking=no $user@$host
+expect {
+    "*assword:*" {
+        send "$password\r"
+        exp_continue
+    }
+    "$user@*" {
+        send "echo '$password' | sudo -S apt-get update && echo '$password' | sudo -S apt-get install -y samba\r"
+        expect "$user@*"
+        send "echo '\\\[NVR_Storage\\\]' | sudo tee -a /etc/samba/smb.conf\r"
+        expect "$user@*"
+        send "echo '   path = /mnt/nvr_storage' | sudo tee -a /etc/samba/smb.conf\r"
+        expect "$user@*"
+        send "echo '   browseable = yes' | sudo tee -a /etc/samba/smb.conf\r"
+        expect "$user@*"
+        send "echo '   read only = no' | sudo tee -a /etc/samba/smb.conf\r"
+        expect "$user@*"
+        send "echo '   guest ok = yes' | sudo tee -a /etc/samba/smb.conf\r"
+        expect "$user@*"
+        send "echo '   force user = root' | sudo tee -a /etc/samba/smb.conf\r"
+        expect "$user@*"
+        send "sudo systemctl restart smbd\r"
+        expect "$user@*"
+        send "exit\r"
+        expect eof
+    }
+}
